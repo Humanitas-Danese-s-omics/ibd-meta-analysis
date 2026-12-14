@@ -2526,13 +2526,14 @@ def plot_MA_plot(dataset, contrast, fdr, gene, old_ma_plot_figure):
 		table = table.rename(columns={"Gene": gene_or_species})
 
 	#plot
+	# Use SVG here so the main MA plot does not require WebGL.
 	ma_plot_fig = go.Figure()
 	i = 0
 	for deg_status in ["no_DEG", "Up", "Down", "selected_gene"]:
 		filtered_table = table[table["DEG"] == deg_status]
 		custom_data = filtered_table[[gene_or_species, "padj"]]
 		hover_template = "Log2 average expression: %{x}<br>Log2 fold change: %{y}<br>" + gene_or_species + ": %{customdata[0]}<br>Padj: %{customdata[1]}<extra></extra>"
-		ma_plot_fig.add_trace(go.Scattergl(x=filtered_table["log2_baseMean"], y=filtered_table["log2FoldChange"], marker_opacity = 1, marker_color = colors[i], marker_symbol = 2, marker_size = 5, customdata = custom_data, mode="markers", hovertemplate = hover_template))
+		ma_plot_fig.add_trace(go.Scatter(x=filtered_table["log2_baseMean"], y=filtered_table["log2FoldChange"], marker_opacity = 1, marker_color = colors[i], marker_symbol = 2, marker_size = 5, customdata = custom_data, mode="markers", hovertemplate = hover_template))
 		#special marker for selected gene
 		if deg_status == "selected_gene":
 			ma_plot_fig["data"][i]["marker"] = {"color": "#D9D9D9", "size": 9, "symbol": 2, "line": {"color": "#525252", "width": 2}}
@@ -2583,7 +2584,7 @@ def plot_MA_plot(dataset, contrast, fdr, gene, old_ma_plot_figure):
 		)]
 	)
 
-	config_ma_plot = {"modeBarButtonsToRemove": ["select2d", "lasso2d", "hoverClosestCartesian", "hoverCompareCartesian", "resetScale2d", "toggleSpikelines"], "toImageButtonOptions": {"format": "png", "width": 450, "height": 350, "scale": 5}, "plotGlPixelRatio": 5000}
+	config_ma_plot = {"modeBarButtonsToRemove": ["select2d", "lasso2d", "hoverClosestCartesian", "hoverCompareCartesian", "resetScale2d", "toggleSpikelines"], "toImageButtonOptions": {"format": "png", "width": 450, "height": 350, "scale": 5}}
 	config_ma_plot["toImageButtonOptions"]["filename"] = "TaMMA_maplot_with_{contrast}".format(contrast = contrast)
 
 	#ma_plot_fig["layout"]["paper_bgcolor"] = "#E0F3DB"
